@@ -238,7 +238,9 @@ class Module extends \Aurora\System\Module\AbstractWebclientModule
             \header('Cache-Control: private, no-store');
             $bMobile = $oIntegrator->getMobilePreference();
             if ($bMobile === true) {
-                $sMobileHtml = \Aurora\Modules\CoreMobileWebclient\Module::Decorator()->RenderMobileVersion();
+                $oMobileDecorator = \Aurora\System\Api::GetModuleDecorator('CoreMobileWebclient');
+                $renderMobileVersion = [$oMobileDecorator, 'RenderMobileVersion'];
+                $sMobileHtml = \is_callable($renderMobileVersion) ? $renderMobileVersion() : null;
                 if (\is_string($sMobileHtml) && $sMobileHtml !== '') {
                     return $sMobileHtml;
                 }
