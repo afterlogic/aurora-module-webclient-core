@@ -5,7 +5,7 @@ const
 	fs = require('fs'),
 	log = require('fancy-log'),
 	webpack = require('webpack'),
-	{ VueLoaderPlugin } = require('vue-loader'),
+	//{ VueLoaderPlugin } = require('vue-loader'),
 	WebpackDevServer = require('webpack-dev-server'),
 	WebpackBar = require('webpackbar'),
 	path = require('path'),
@@ -64,10 +64,10 @@ var
 		},
 		module: {
 			rules: [
-				{
-					test: /\.vue$/,
-					loader: 'vue-loader'
-				},
+				// {
+					// test: /\.vue$/,
+					// loader: 'vue-loader'
+				// },
 				{
 					test: /[\\\/]modernizr\.js$/,
 					use: [
@@ -112,7 +112,6 @@ var
 		},
 		plugins: [
 			new webpack.ids.HashedModuleIdsPlugin(), // so that file hashes don't change unexpectedly
-			new VueLoaderPlugin(),
 			new webpack.ProvidePlugin({
 				$: "jquery",
 				jQuery: "jquery",

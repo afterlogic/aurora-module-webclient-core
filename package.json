@@ -1,4 +1,6 @@
 {
+  "name": "corewebclient",
+  "private": true,
   "title": "Afterlogic Aurora Core Webclient module",
   "version": "9.0.0",
   "homepage": "https://github.com/afterlogic/aurora-module-webclient-core",
