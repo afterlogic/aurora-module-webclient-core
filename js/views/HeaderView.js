@@ -61,7 +61,6 @@ function CHeaderView()
 	
 	this.mobileDevice = Browser.mobileDevice;
 	this.bShowMobileSwitcher = Settings.AllowMobile && !App.isPublic() && !App.isNewTab();
-	this.bShowAutomaticLayout = this.bShowMobileSwitcher && Settings.HasLayoutPreference;
 	
 	App.broadcastEvent('%ModuleName%::ConstructView::after', {'Name': this.ViewConstructorName, 'View': this});
 	
@@ -130,11 +129,6 @@ CHeaderView.prototype.switchToFullVersion = function ()
 CHeaderView.prototype.switchToMobileVersion = function ()
 {
 	this.setLayoutPreference(true, UrlUtils.getAppPath());
-};
-
-CHeaderView.prototype.useAutomaticLayout = function ()
-{
-	this.setLayoutPreference('auto', UrlUtils.getAppPath());
 };
 
 CHeaderView.prototype.setLayoutPreference = function (mMobile, sUrl)
