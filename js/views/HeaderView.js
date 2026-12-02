@@ -60,7 +60,7 @@ function CHeaderView()
 	this.bDebugMode = Settings.DebugMode;
 	
 	this.mobileDevice = Browser.mobileDevice;
-	this.bShowMobileSwitcher = Settings.AllowMobile && !App.isPublic() && !App.isNewTab();
+	this.bShowMobileSwitcher = Browser.mobileDevice && Settings.AllowMobile && !App.isPublic() && !App.isNewTab();
 	
 	App.broadcastEvent('%ModuleName%::ConstructView::after', {'Name': this.ViewConstructorName, 'View': this});
 	
