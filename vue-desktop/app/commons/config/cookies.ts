@@ -1,0 +1,6 @@
+export const AUTH_TOKEN_COOKIE_KEY = 'AuthToken'
+export const DEVICE_ID_COOKIE_KEY = 'DeviceId'
+export const AURORA_LANG_ON_LOGIN_COOKIE_KEY = 'aurora-lang-on-login'
+export const AURORA_SELECTED_LANG_COOKIE_KEY = 'aurora-selected-lang'
+export const OAUTH_REDIRECT_COOKIE_KEY = 'oauth-redirect'
+export const OAUTH_SCOPES_COOKIE_KEY = 'oauth-scopes'

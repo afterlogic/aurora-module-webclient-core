@@ -1,0 +1,128 @@
+.popup {
+	display: none;
+	height: 100%;
+	left: 0;
+	position: fixed;
+	text-align: center;
+	top: 0;
+	width: 100%;
+	z-index: 2000;
+	white-space: nowrap;
+
+	&.visible {
+		display: block;
+
+		.mask {
+			opacity: 0.2;
+		}
+	}
+
+	.mask {
+		background: #000000;
+		height: 100%;
+		opacity: 0;
+		position: absolute;
+		width: 100%;
+		transition: opacity 200ms linear;
+	}
+
+	.helper {
+		display: inline-block;
+		height: 100%;
+		vertical-align: middle;
+		width: 1px;
+	}
+}
+
+.popup_panel {
+	background: #ffffff;
+	border-radius: 4px;
+	box-shadow: 0 10px 20px fade(#000, 40%);
+	box-sizing: border-box;
+	display: inline-block;
+	max-height: 100%;
+	max-width: 50%;
+	min-width: 270px;
+	padding: 20px;
+	position: relative;
+	text-align: left;
+	vertical-align: middle;
+	white-space: normal;
+	z-index: 1;
+
+	html.rtl & {
+		text-align: right;
+	}
+
+	.close {
+		cursor: pointer;
+		display: none;
+		float: right;
+		height: 30px;
+		margin: -30px -30px 0 0;
+		width: 30px;
+
+		html.rtl & {
+			float: left;
+		}
+	}
+
+	.popup_heading {
+		display: block;
+		font-weight: bold;
+		font-size: 12pt;
+		margin-bottom: 20px;
+	}
+
+	.text {
+		display: block;
+	}
+
+	.label {
+		width: 150px;
+	}
+
+	// One source space between legacy inline-block buttons is ~3.33px here.
+	// Vue drops that whitespace; 0.25em of the 10pt button font matches it.
+	// The last button stays flush with the row edge.
+	.buttons > .button:not(:last-child) {
+		margin-right: 0.25em;
+
+		html.rtl & {
+			margin-left: 0.25em;
+			margin-right: 0;
+		}
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-weight: normal;
+		margin: 0 0 10px;
+	}
+
+	.hint {
+		color: #929292;
+		margin-bottom: 10px;
+	}
+}
+
+.popup.player_popup {
+	&.visible .mask {
+		opacity: 0.8;
+	}
+
+	.popup_panel {
+		background: none;
+		border-radius: 0;
+		box-shadow: none;
+		max-width: inherit;
+		min-width: inherit;
+		padding: 0;
+	}
+}
+
+.confirm-file-list {
+	overflow-y: auto;
+	max-height: 400px;
+}

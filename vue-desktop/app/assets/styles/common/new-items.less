@@ -1,0 +1,95 @@
+.tabsbar {
+	.item.add_new_item {
+		cursor: pointer;
+
+		.link {
+			cursor: pointer;
+		}
+
+		.dropdown_content.new_items_menu {
+			.item {
+				display: flex;
+				align-items: center;
+				white-space: nowrap;
+
+				.item_icon {
+					display: inline-block;
+					flex-shrink: 0;
+					height: 16px;
+					margin-right: 8px;
+					width: 16px;
+
+					html.rtl & {
+						margin-left: 8px;
+						margin-right: 0;
+					}
+				}
+
+				&.item_contacts .item_icon {
+					.init-icon-font();
+
+					&:before {
+						content: "\e667";
+					}
+				}
+
+				&.item_mail .item_icon {
+					.init-icon-font();
+
+					&:before {
+						content: "\e61c";
+					}
+				}
+
+				&.item_calendar .item_icon {
+					.init-icon-font();
+
+					&:before {
+						content: "\e61d";
+					}
+				}
+
+				&.item_tasks .item_icon {
+					.init-icon-font();
+
+					&:before {
+						content: "\e90b";
+					}
+				}
+
+				&.item_document .item_icon {
+					background-image: url("../../../../../../OfficeDocumentEditor/styles/images/new_item_document.svg");
+					background-position: center;
+					background-repeat: no-repeat;
+					background-size: contain;
+
+					&:before {
+						content: none;
+					}
+				}
+
+				&.item_spreadsheet .item_icon {
+					background-image: url("../../../../../../OfficeDocumentEditor/styles/images/new_item_spreadsheet.svg");
+					background-position: center;
+					background-repeat: no-repeat;
+					background-size: contain;
+
+					&:before {
+						content: none;
+					}
+				}
+
+				&.item_presentation .item_icon {
+					background-image: url("../../../../../../OfficeDocumentEditor/styles/images/new_item_presentation.svg");
+					background-position: center;
+					background-repeat: no-repeat;
+					background-size: contain;
+
+					&:before {
+						content: none;
+					}
+				}
+			}
+		}
+	}
+}

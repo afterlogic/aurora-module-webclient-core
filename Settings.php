@@ -21,6 +21,7 @@ use Aurora\System\SettingsProperty;
  * @property string $ContentSecurityPolicy
  * @property string $CustomLogoutUrl
  * @property bool $Disabled
+ * @property string $DesktopClient
  * @property string $DefaultAnonymScreenHash
  * @property string $DefaultUserScreenHash
  * @property string $GoogleAnalyticsAccount
@@ -29,6 +30,7 @@ use Aurora\System\SettingsProperty;
  * @property array $LanguageNames
  * @property int $MultipleFilesUploadLimit
  * @property bool $ShowQuotaBar
+ * @property bool $ShowUISwitcher
  * @property bool $ShowQuotaBarTextAsTooltip
  * @property int $QuotaWarningPerc
  * @property bool $SyncIosAfterLogin
@@ -48,6 +50,18 @@ class Settings extends \Aurora\System\Module\Settings
                 "bool",
                 null,
                 "Setting to true disables the module",
+            ),
+            "DesktopClient" => new SettingsProperty(
+                "legacy",
+                "string",
+                null,
+                "Default desktop webclient: legacy or vue. A user preference takes precedence.",
+            ),
+            "ShowUISwitcher" => new SettingsProperty(
+                false,
+                "bool",
+                null,
+                "Shows the desktop interface selector in Common settings",
             ),
             "AllowChangeSettings" => new SettingsProperty(
                 true,

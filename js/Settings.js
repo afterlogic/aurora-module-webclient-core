@@ -60,6 +60,8 @@ var Settings = {
 	
 	// Settings from CoreWebclient module
 	AllowChangeSettings: false,
+	ShowUISwitcher: false,
+	DesktopClientPreference: 'inherit',
 	AllowClientDebug: false,
 	AllowDesktopNotifications: false,
 	AllowMobile: false,
@@ -158,6 +160,8 @@ var Settings = {
 		if (!_.isEmpty(oAppDataCoreWebclientSection))
 		{
 			this.AllowChangeSettings = Types.pBool(oAppDataCoreWebclientSection.AllowChangeSettings, this.AllowChangeSettings);
+			this.ShowUISwitcher = Types.pBool(oAppDataCoreWebclientSection.ShowUISwitcher, this.ShowUISwitcher);
+			this.DesktopClientPreference = Types.pString(oAppDataCoreWebclientSection.DesktopClientPreference, this.DesktopClientPreference);
 			this.AllowClientDebug = Types.pBool(oAppDataCoreWebclientSection.AllowClientDebug, this.AllowClientDebug);
 			this.AllowDesktopNotifications = Types.pBool(oAppDataCoreWebclientSection.AllowDesktopNotifications, this.AllowDesktopNotifications);
 			this.AllowMobile = Types.pBool(oAppDataCoreWebclientSection.AllowMobile, this.AllowMobile);

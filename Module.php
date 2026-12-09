@@ -67,6 +67,7 @@ class Module extends \Aurora\System\Module\AbstractWebclientModule
 
         $this->denyMethodsCallByWebApi([
             'SetHtmlOutputHeaders',
+            'RenderVueDesktop',
         ]);
     }
 
@@ -119,6 +120,9 @@ class Module extends \Aurora\System\Module\AbstractWebclientModule
             'CustomLogoutUrl' => $this->oModuleSettings->CustomLogoutUrl,
             'DefaultAnonymScreenHash' => $this->oModuleSettings->DefaultAnonymScreenHash,
             'DefaultUserScreenHash' => $this->oModuleSettings->DefaultUserScreenHash,
+            'DesktopClient' => $this->getDesktopClient($oUser),
+            'DesktopClientPreference' => $this->getDesktopClientPreference($oUser),
+            'ShowUISwitcher' => $this->oModuleSettings->ShowUISwitcher,
             'GoogleAnalyticsAccount' => $this->oModuleSettings->GoogleAnalyticsAccount,
             'HeaderModulesOrder' => $this->oModuleSettings->HeaderModulesOrder,
             'IsDemo' => $this->oModuleSettings->IsDemo,
@@ -157,7 +161,14 @@ class Module extends \Aurora\System\Module\AbstractWebclientModule
                 $oUser->setExtendedProp(self::GetName() . '::Theme', $Args['Theme']);
             }
 
-            Core::Decorator()->UpdateUserObject($oUser);
+            $bUpdateDesktopClient = $Result && isset($Args['DesktopClientPreference']);
+            if ($bUpdateDesktopClient) {
+                $this->setDesktopClientPreference($oUser, $Args['DesktopClientPreference']);
+            }
+            $bSaved = Core::Decorator()->UpdateUserObject($oUser);
+            if ($bUpdateDesktopClient) {
+                $Result = $bSaved;
+            }
         }
 
         if ($oUser && $oUser->Role === \Aurora\System\Enums\UserRole::SuperAdmin) {
@@ -248,6 +259,13 @@ class Module extends \Aurora\System\Module\AbstractWebclientModule
             $bCheckMobileLayout = $bMobile === null;
         }
 
+        $sVueHtml = $this->RenderVueDesktop($bCheckMobileLayout
+            ? ['CoreWebclient' => ['CheckMobileLayout' => true]]
+            : []);
+        if ($sVueHtml !== null) {
+            return $sVueHtml;
+        }
+
         self::Decorator()->SetHtmlOutputHeaders();
 
         $sUserAgent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
@@ -285,6 +303,95 @@ class Module extends \Aurora\System\Module\AbstractWebclientModule
         return $this->oModuleSettings->AllowMobile
             && \Aurora\System\Api::GetModuleManager()->IsAllowedModule('CoreMobileWebclient')
             && \is_file(\AU_APP_ROOT_PATH . 'static/vue-mobile/index.html');
+    }
+
+    /**
+     * Sets or resets the desktop client preference for the current user or a
+     * user the administrator has access to.
+     */
+    public function UpdateDesktopClientPreference(string $Client, ?int $UserId = null): bool
+    {
+        Api::checkUserRoleIsAtLeast(\Aurora\System\Enums\UserRole::NormalUser);
+        $UserId = $UserId ?? (int) Api::getAuthenticatedUserId();
+        $oUser = Api::getUserById($UserId);
+        Api::checkUserAccess($oUser);
+
+        $this->setDesktopClientPreference($oUser, $Client);
+        return (bool) Core::Decorator()->UpdateUserObject($oUser);
+    }
+
+    private function setDesktopClientPreference(\Aurora\Modules\Core\Models\User $oUser, mixed $sClient): void
+    {
+        $this->validateDesktopClient($sClient, ['legacy', 'vue', 'inherit']);
+        $sProperty = self::GetName() . '::DesktopClient';
+        if ($sClient === 'inherit') {
+            $oUser->unsetExtendedProp($sProperty);
+        } else {
+            $oUser->setExtendedProp($sProperty, $sClient);
+        }
+    }
+
+    /** Sets the desktop client used by anonymous visitors and users without a preference. */
+    public function UpdateDesktopClientDefault(string $Client): bool
+    {
+        Api::checkUserRoleIsAtLeast(\Aurora\System\Enums\UserRole::SuperAdmin);
+        $this->validateDesktopClient($Client, ['legacy', 'vue']);
+        $this->setConfig('DesktopClient', $Client);
+        return (bool) $this->saveModuleConfig();
+    }
+
+    private function validateDesktopClient(mixed $sClient, array $aAllowed): void
+    {
+        if (!\in_array($sClient, $aAllowed, true)) {
+            throw new \Aurora\System\Exceptions\ApiException(\Aurora\System\Notifications::InvalidInputParameter);
+        }
+    }
+
+    private function getDesktopClientPreference(?\Aurora\Modules\Core\Models\User $oUser): string
+    {
+        $sClient = $oUser?->getExtendedProp(self::GetName() . '::DesktopClient');
+        return $sClient === 'legacy' || $sClient === 'vue' ? $sClient : 'inherit';
+    }
+
+    private function getDesktopClient(?\Aurora\Modules\Core\Models\User $oUser): string
+    {
+        $sClient = $this->getDesktopClientPreference($oUser);
+        return $sClient !== 'inherit' ? $sClient : ($this->oModuleSettings->DesktopClient === 'vue' ? 'vue' : 'legacy');
+    }
+
+    /** @ignore */
+    public function RenderVueDesktop(array $aEntryData = []): ?string
+    {
+        $sAssetsPath = 'static/vue-desktop/';
+        $sIndex = \AU_APP_ROOT_PATH . $sAssetsPath . 'index.html';
+        if (!\is_file($sIndex)) {
+            return null;
+        }
+
+        \header('Cache-Control: private, no-store', true);
+        if (($_GET['desktop-client'] ?? null) === 'legacy'
+            || $this->getDesktopClient(Api::getAuthenticatedUser()) !== 'vue'
+        ) {
+            return null;
+        }
+
+        $sHtml = @\file_get_contents($sIndex);
+        if ($sHtml === false || $sHtml === '') {
+            return null;
+        }
+        self::Decorator()->SetHtmlOutputHeaders();
+        $sInstallPath = \htmlspecialchars(Api::getCookiePath(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $sHtml = \str_replace(
+            [' src="./', ' href="./'],
+            [' src="' . $sInstallPath . $sAssetsPath, ' href="' . $sInstallPath . $sAssetsPath],
+            $sHtml
+        );
+        $sHead = '<meta name="aurora-install-path" content="' . $sInstallPath . '">';
+        if ($aEntryData !== []) {
+            $sEntryData = \json_encode($aEntryData, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
+            $sHead .= '<script type="application/json" id="aurora-entry-data">' . $sEntryData . '</script>';
+        }
+        return \str_replace('</head>', $sHead . '</head>', $sHtml);
     }
 
     /**

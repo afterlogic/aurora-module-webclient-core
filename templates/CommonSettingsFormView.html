@@ -8,6 +8,10 @@
 				<span class="label" data-bind="i18n: {'key': '%MODULENAME%/LABEL_THEME'}"></span>
 				<select class="value input" data-bind="value: selectedTheme, options: aThemes"></select>
 			</div>
+			<div class="row" data-bind="visible: showUISwitcher">
+				<label for="desktop-ui" class="label" data-bind="text: desktopUILabel"></label>
+				<select id="desktop-ui" class="value input" data-bind="value: selectedDesktopClient, options: aDesktopClients, optionsText: 'name', optionsValue: 'value'"></select>
+			</div>
 			<div class="row">
 				<span class="label" data-bind="i18n: {'key': '%MODULENAME%/LABEL_LANGUAGE'}"></span>
 				<select class="value input" data-bind="value: selectedLanguage, options: aLanguages, optionsText: 'name', optionsValue: 'value'"></select>

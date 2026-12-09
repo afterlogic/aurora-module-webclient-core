@@ -26,6 +26,13 @@ function CCommonSettingsFormView()
 	CAbstractSettingsFormView.call(this);
 	
 	this.bMobile = App.isMobile();
+	this.showUISwitcher = !this.bMobile && UserSettings.ShowUISwitcher;
+	this.desktopUILabel = TextUtils.i18n('%MODULENAME%/LABEL_DESKTOP_UI', null, 'Desktop interface');
+	this.aDesktopClients = [
+		{name: TextUtils.i18n('%MODULENAME%/LABEL_MODERN_UI', null, 'Modern UI'), value: 'vue'},
+		{name: TextUtils.i18n('%MODULENAME%/LABEL_LEGACY_UI', null, 'Legacy UI'), value: 'legacy'},
+		{name: TextUtils.i18n('%MODULENAME%/LABEL_SYSTEM_SETTING', null, 'System setting'), value: 'inherit'}
+	];
 	
 	this.aThemes = UserSettings.ThemeList;
 	this.aMobileThemes = UserSettings.MobileThemeList;
@@ -46,6 +53,7 @@ function CCommonSettingsFormView()
 	/* Editable fields */
 	this.siteName = ko.observable(UserSettings.SiteName);
 	this.selectedTheme = ko.observable(this.getGlobalTheme(this.aThemes, UserSettings.Theme));
+	this.selectedDesktopClient = ko.observable(UserSettings.DesktopClientPreference);
 	this.selectedMobileTheme = ko.observable(this.getGlobalTheme(this.aMobileThemes, UserSettings.MobileTheme));
 	this.selectedLanguage = ko.observable(this.getGlobalLanguage());
 	this.autoRefreshInterval = ko.observable(this.getGlobalAutoRefreshIntervalMinutes());
@@ -87,6 +95,7 @@ CCommonSettingsFormView.prototype.getCurrentValues = function ()
 	return [
 		this.siteName(),
 		this.selectedTheme(),
+		this.selectedDesktopClient(),
 		this.selectedMobileTheme(),
 		this.selectedLanguage(),
 		this.autoRefreshInterval(),
@@ -155,6 +164,7 @@ CCommonSettingsFormView.prototype.revertGlobalValues = function ()
 {
 	this.siteName(UserSettings.SiteName);
 	this.selectedTheme(this.getGlobalTheme(this.aThemes, UserSettings.Theme));
+	this.selectedDesktopClient(UserSettings.DesktopClientPreference);
 	this.selectedMobileTheme(this.getGlobalTheme(this.aMobileThemes, UserSettings.MobileTheme));
 	this.selectedLanguage(this.getGlobalLanguage());
 	this.autoRefreshInterval(this.getGlobalAutoRefreshIntervalMinutes());
@@ -179,6 +189,10 @@ CCommonSettingsFormView.prototype.getParametersForSave = function ()
 	oParameters['AutoRefreshIntervalMinutes'] = Types.pInt(this.autoRefreshInterval());
 	oParameters['AllowDesktopNotifications'] = this.desktopNotifications();
 	oParameters['Language'] = this.selectedLanguage();
+	if (this.showUISwitcher && this.selectedDesktopClient() !== UserSettings.DesktopClientPreference)
+	{
+		oParameters['DesktopClientPreference'] = this.selectedDesktopClient();
+	}
 	if (this.allowChangeDateFormat())
 	{
 		oParameters['DateFormat'] = this.selectedDateFormat();
@@ -194,6 +208,14 @@ CCommonSettingsFormView.prototype.getParametersForSave = function ()
  */
 CCommonSettingsFormView.prototype.applySavedValues = function (oParameters)
 {
+	if (oParameters.DesktopClientPreference !== undefined)
+	{
+		var sSearch = window.location.search.replace(/([?&])desktop-client=legacy(?:&|$)/, '$1').replace(/[?&]$/, '');
+		window.history.replaceState(window.history.state, '', window.location.pathname + sSearch + window.location.hash);
+		window.location.reload();
+		return;
+	}
+
 	if (oParameters.Theme !== UserSettings.Theme && !this.bMobile || oParameters.MobileTheme !== UserSettings.MobileTheme && this.bMobile || oParameters.Language !== UserSettings.Language)
 	{
 		window.location.reload();

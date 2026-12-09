@@ -1,0 +1,6 @@
+/dist/
+/node_modules/
+/src/
+*.local
+.env
+.env.*.local

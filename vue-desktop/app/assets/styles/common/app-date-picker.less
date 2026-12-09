@@ -1,0 +1,440 @@
+.app-date-picker {
+  --dp-font-family: Helvetica, Tahoma, Arial, sans-serif;
+  --dp-font-size: 11pt;
+
+  // Must generate a box: `display: contents` breaks absolute positioning of
+  // `__anchor`, so VueDatePicker's own input leaks into layout (tall fields).
+  &--plain {
+    display: inline-block;
+    position: relative;
+    vertical-align: middle;
+
+    > input.input {
+      margin-right: 0;
+
+      html.rtl & {
+        margin-left: 0;
+      }
+    }
+
+    > .ui-datepicker-trigger {
+      margin: 0;
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+
+      html.rtl & {
+        left: 2px;
+        margin: 0;
+        right: auto;
+      }
+    }
+  }
+
+  &--bordered {
+    width: 100%;
+
+    .dp--main,
+    .dp--input-wrap {
+      width: 100%;
+    }
+
+    --dp-border-radius: 4px;
+    --dp-input-padding: 6px 30px 6px 12px;
+
+    .dp--input {
+      color: #555566;
+      font: normal 11pt Helvetica, Tahoma, Arial, sans-serif;
+    }
+  }
+
+  &__anchor {
+    bottom: 0;
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+    position: absolute;
+    right: 21px;
+    top: 0;
+    // Above `.dates_form .date` (z-index 3000) so the menu is not covered by
+    // the neighbouring date field. The anchor itself does not take clicks.
+    z-index: 3002;
+
+    // Hide the host VueDatePicker input. The calendar menu must stay visible:
+    // opacity/overflow/visibility on this box used to clip it completely.
+    .dp--input-wrap {
+      visibility: hidden;
+    }
+
+    .dp--menu-wrapper,
+    .dp__menu_wrap,
+    .dp__outer_menu_wrap {
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    .dp--main,
+    .dp--input-wrap,
+    .dp--input,
+    .dp__main,
+    .dp__input_wrap,
+    .dp__input {
+      height: 100%;
+      margin: 0;
+      min-height: 0;
+      padding: 0;
+      width: 100%;
+    }
+
+    .dp--input-icon,
+    .dp__input_icon,
+    .dp__clear_icon {
+      display: none;
+    }
+  }
+
+  &--no-trigger &__anchor {
+    right: 0;
+  }
+}
+
+.ui-datepicker-trigger {
+  background: none;
+  border: none;
+  color: #c2c7cb;
+  cursor: pointer;
+  display: inline-block;
+  margin: 1px 5px 0 -21px;
+  padding: 0;
+  position: relative;
+  vertical-align: middle;
+  z-index: 3001;
+
+  html.rtl & {
+    margin: 1px -21px 0 5px;
+  }
+
+  &:hover:not(:disabled) {
+    color: #8f9295;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .init-icon-font(after);
+
+  &::after {
+    content: '\e623';
+    display: inline-block;
+    font-size: 18px;
+    height: 18px;
+    vertical-align: sub;
+  }
+}
+
+.dp--menu.app-date-picker-menu {
+  --dp-background-color: #fff;
+  --dp-border-radius: 4px;
+  --dp-cell-border-radius: 3px;
+  --dp-cell-padding: 0;
+  --dp-cell-size: auto;
+  --dp-calendar-header-cell-padding: 0;
+  --dp-font-family: Verdana, Arial, sans-serif;
+  --dp-font-size: 1.1em;
+  --dp-hover-color: #dadada;
+  --dp-hover-text-color: #212121;
+  --dp-icon-color: #222;
+  --dp-menu-border-color: #aaa;
+  --dp-menu-min-width: 0;
+  --dp-menu-padding: 0.2em 0.2em 0;
+  --dp-month-year-row-button-size: 1.8em;
+  --dp-month-year-row-height: auto;
+  --dp-primary-color: #eee;
+  --dp-primary-text-color: #555;
+  --dp-row-margin: 0;
+  --dp-secondary-color: #999;
+  --dp-text-color: #555;
+
+  background: #fff;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  box-shadow: none;
+  box-sizing: content-box;
+  color: #222;
+  font-family: Verdana, Arial, sans-serif;
+  font-size: 1.1em;
+  min-width: 0;
+  width: 17em;
+
+  &[style*='--dp-menu-width'] {
+    --dp-menu-width: 17em !important;
+    width: 17em !important;
+  }
+
+  .dp--menu-inner,
+  .dp--instance-calendar,
+  .dp--calendar {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dp--header-wrap {
+    display: block;
+    height: auto;
+    margin: 0;
+    min-height: 0;
+    padding: 0.2em 0;
+    position: relative;
+  }
+
+  .dp--month-year-row,
+  .dp--month-year-wrap {
+    box-sizing: border-box;
+    height: auto;
+    margin: 0 2.3em;
+    min-height: 0;
+    width: auto;
+  }
+
+  .dp--month-year-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  .dp--month-year-select,
+  .dp--month-year-select-base {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #222;
+    cursor: default;
+    flex: 0 0 auto;
+    font-family: Verdana, Arial, sans-serif;
+    font-size: 1em;
+    font-weight: bold;
+    height: auto;
+    justify-content: center;
+    line-height: 1.8em;
+    min-height: 0;
+    padding: 0;
+    pointer-events: none;
+    width: auto;
+  }
+
+  .dp--month-year-select:hover,
+  .dp--month-year-select-base:hover {
+    background: transparent;
+    color: #222;
+  }
+
+  .dp--month-year-select:first-child::after,
+  .dp--month-year-select-base:first-child::after {
+    content: '\00a0';
+  }
+
+  .dp--arrow-btn-nav {
+    .init-icon-font();
+
+    background: none;
+    border: 0 none;
+    box-sizing: content-box;
+    color: #222;
+    font-size: 1em;
+    height: 1.8em;
+    line-height: 1.8em;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    text-align: center;
+    top: 2px;
+    transition: none;
+    width: 1.8em;
+    z-index: 1;
+
+    .dp--inner-nav {
+      display: none;
+    }
+
+    svg,
+    .dp__icon,
+    .dp--icon {
+      display: none !important;
+    }
+
+    &::before {
+      color: inherit;
+      display: inline-block;
+      font-size: 18px;
+      height: 18px;
+      margin-top: 4px;
+      vertical-align: sub;
+    }
+
+    &:hover {
+      background: #f2f2f2;
+      border: 1px solid #999;
+      color: #222;
+      top: 1px;
+    }
+  }
+
+  .dp--arrow-btn-nav[data-dp-element='action-prev'] {
+    left: 2px;
+
+    &:hover {
+      left: 1px;
+    }
+
+    &::before {
+      content: '\e671';
+    }
+  }
+
+  .dp--arrow-btn-nav[data-dp-element='action-next'] {
+    right: 2px;
+
+    &:hover {
+      right: 1px;
+    }
+
+    &::before {
+      content: '\e670';
+    }
+  }
+
+  .dp--menu-inner .dp--calendar {
+    font-size: 0.9em;
+    margin: 0 0 0.4em;
+  }
+
+  .dp--calendar .dp--calendar {
+    font-size: 1em;
+    margin: 0;
+  }
+
+  .dp--calendar-header,
+  .dp--calendar-row {
+    width: 100%;
+  }
+
+  .dp--calendar-header-cell,
+  .dp--calendar-header-separator {
+    border: 0;
+    display: block;
+    padding: 0;
+  }
+
+  .dp--calendar-header-separator {
+    display: none;
+  }
+
+  .dp--calendar-header-item {
+    box-sizing: content-box;
+    color: #222;
+    flex: 1 1 0%;
+    font-weight: bold;
+    height: auto;
+    line-height: normal;
+    min-height: 0;
+    min-width: 0;
+    padding: 0.7em 0.3em;
+    text-align: center;
+    width: auto;
+  }
+
+  .dp--calendar-item {
+    box-sizing: content-box;
+    flex: 1 1 0%;
+    height: auto;
+    min-width: 0;
+    padding: 1px;
+    width: auto;
+  }
+
+  .dp--cell-inner {
+    align-items: unset;
+    background: none;
+    border: 0;
+    border-radius: 3px;
+    box-sizing: content-box;
+    color: #555;
+    display: block;
+    font-family: Verdana, Arial, sans-serif;
+    font-size: 1em;
+    font-weight: normal;
+    height: auto;
+    justify-content: unset;
+    line-height: normal;
+    margin: 0;
+    min-height: 0;
+    padding: 0.2em;
+    text-align: center;
+    width: auto;
+
+    &:hover {
+      background: #dadada;
+      border: 1px solid #999;
+      color: #212121;
+      transition: none;
+    }
+  }
+
+  .dp--cell-offset {
+    opacity: 0.7;
+  }
+
+  .dp--today {
+    background: #fff4cf;
+    border: 0;
+    color: #555;
+  }
+
+  .dp--active {
+    background: #eee;
+    color: #555;
+  }
+
+  .dp--cell-inner.dp--today.dp--active,
+  .dp--today.dp--active {
+    background: #fff4cf;
+    border: 0;
+    color: #555;
+  }
+
+  .dp--action-row,
+  .dp--button-bottom,
+  .dp--tp-wrap,
+  .dp--marker-base,
+  .dp--marker-dot,
+  .dp--marker-line {
+    display: none;
+  }
+}
+
+html.rtl .dp--menu.app-date-picker-menu {
+  .dp--arrow-btn-nav[data-dp-element='action-prev'] {
+    left: auto;
+    right: 2px;
+
+    &:hover {
+      left: auto;
+      right: 1px;
+    }
+  }
+
+  .dp--arrow-btn-nav[data-dp-element='action-next'] {
+    left: 2px;
+    right: auto;
+
+    &:hover {
+      left: 1px;
+      right: auto;
+    }
+  }
+}
