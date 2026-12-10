@@ -14,18 +14,6 @@ const LEGACY_SCROLL_OVERRIDE_CSS = `
 `
 const RTL_LANGUAGES = ['Arabic', 'Hebrew', 'Persian'] as const
 
-const DARK_SPLASH_VARS = {
-  '--bootstrap-bg': '#1a1a1a',
-  '--bootstrap-spinner-track': '#333333',
-  '--bootstrap-spinner-color': '#dac073',
-} as const
-
-const LIGHT_SPLASH_VARS = {
-  '--bootstrap-bg': '#ffffff',
-  '--bootstrap-spinner-track': '#e8e8e8',
-  '--bootstrap-spinner-color': '#c5ac60',
-} as const
-
 export function getThemeList(): string[] {
   const raw = appDataStorage.getItem('CoreWebclient.ThemeList') as unknown
 
@@ -62,7 +50,7 @@ export function isRtlLanguage(language?: string): boolean {
 }
 
 function getThemeStylesheetHref(theme: string): string {
-  return getStaticAssetUrl(`static/styles/themes/${theme}/styles.css`)
+  return getStaticAssetUrl(`static/styles/themes/${encodeURIComponent(theme)}/styles.css`)
 }
 
 function injectLegacyStyleOverrides(): void {
@@ -81,7 +69,7 @@ export function loadThemeStylesheet(theme: string): void {
   const href = getThemeStylesheetHref(theme)
   const existing = document.getElementById(THEME_STYLESHEET_ID) as HTMLLinkElement | null
 
-  if (existing?.href.endsWith(href)) {
+  if (existing?.href === new URL(href, document.baseURI).href) {
     injectLegacyStyleOverrides()
     return
   }
@@ -95,15 +83,6 @@ export function loadThemeStylesheet(theme: string): void {
   link.href = href
   document.head.appendChild(link)
   injectLegacyStyleOverrides()
-}
-
-function applyBootstrapSplashVars(theme: string): void {
-  const vars = isDarkTheme(theme) ? DARK_SPLASH_VARS : LIGHT_SPLASH_VARS
-  const root = document.documentElement
-
-  for (const [name, value] of Object.entries(vars)) {
-    root.style.setProperty(name, value)
-  }
 }
 
 function applyHtmlFeatureClasses(root: HTMLElement): void {
@@ -137,6 +116,5 @@ export function applyDocumentTheme(): void {
   root.dir = rtl ? 'rtl' : 'ltr'
   applyHtmlFeatureClasses(root)
 
-  applyBootstrapSplashVars(theme)
   loadThemeStylesheet(theme)
 }

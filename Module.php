@@ -386,12 +386,35 @@ class Module extends \Aurora\System\Module\AbstractWebclientModule
             [' src="' . $sInstallPath . $sAssetsPath, ' href="' . $sInstallPath . $sAssetsPath],
             $sHtml
         );
+        [, $sTheme] = \Aurora\System\Managers\Integrator::getInstance()->getThemeAndLanguage();
+        $sHtml = \str_replace(
+            '<html ',
+            '<html data-theme="' . \htmlspecialchars($sTheme, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" ',
+            $sHtml
+        );
         $sHead = '<meta name="aurora-install-path" content="' . $sInstallPath . '">';
+        $sHead .= '<link id="aurora-theme-stylesheet" rel="stylesheet" href="'
+            . $sInstallPath . 'static/styles/themes/' . \rawurlencode($sTheme) . '/styles.css">';
         if ($aEntryData !== []) {
             $sEntryData = \json_encode($aEntryData, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
             $sHead .= '<script type="application/json" id="aurora-entry-data">' . $sEntryData . '</script>';
         }
-        return \str_replace('</head>', $sHead . '</head>', $sHtml);
+        $iHeadEnd = \strpos($sHtml, '</head>');
+        if ($iHeadEnd === false) {
+            return null;
+        }
+
+        // Keep the theme after the application CSS and expose both before Vite's JavaScript.
+        $sModuleAssets = '';
+        $sTemplateHead = \preg_replace_callback(
+            '~^[ \t]*(?:<script type="module"[^>]*></script>|<link rel="modulepreload"[^>]*>)\R?~m',
+            static function (array $aMatch) use (&$sModuleAssets): string {
+                $sModuleAssets .= $aMatch[0];
+                return '';
+            },
+            \substr($sHtml, 0, $iHeadEnd)
+        );
+        return $sTemplateHead . $sHead . "\n" . $sModuleAssets . \substr($sHtml, $iHeadEnd);
     }
 
     /**

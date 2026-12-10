@@ -57,66 +57,9 @@
 @bootstrap-splash-fade: 200ms;
 @bootstrap-splash-total: (@bootstrap-splash-hold + @bootstrap-splash-fade);
 
-:root {
-  --bootstrap-bg: #ffffff;
-  --bootstrap-spinner-track: #e8e8e8;
-  --bootstrap-spinner-color: #c5ac60;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --bootstrap-bg: #1a1a1a;
-    --bootstrap-spinner-track: #333333;
-    --bootstrap-spinner-color: #dac073;
-  }
-}
-
-:root[data-theme='light'],
-:root[data-theme='Default'],
-:root:not([data-theme]) {
-  --bootstrap-bg: #ffffff;
-  --bootstrap-spinner-track: #e8e8e8;
-  --bootstrap-spinner-color: #c5ac60;
-}
-
-:root[data-theme='dark'],
-:root[data-theme='DefaultDark'],
-:root[data-theme*='Dark'] {
-  --bootstrap-bg: #1a1a1a;
-  --bootstrap-spinner-track: #333333;
-  --bootstrap-spinner-color: #dac073;
-}
-
-body.animate-loading {
-  background: var(--bootstrap-bg);
-
-  &::before {
-    animation: bootstrap-splash @bootstrap-splash-total forwards;
-    background: inherit;
-    content: '';
-    inset: 0;
-    pointer-events: none;
-    position: fixed;
-    z-index: 10000;
-  }
-
-  .bootstrap-loader {
-    animation: bootstrap-loader-reveal @bootstrap-splash-total forwards;
-    opacity: 0;
-  }
-}
-
-@keyframes bootstrap-splash {
-  0%,
-  60% {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  100% {
-    opacity: 0;
-    visibility: hidden;
-  }
+body.animate-loading .bootstrap-loader {
+  animation: bootstrap-loader-reveal @bootstrap-splash-total forwards;
+  opacity: 0;
 }
 
 @keyframes bootstrap-loader-reveal {
@@ -153,7 +96,6 @@ body.animate-loading {
 
 .bootstrap-loader {
   align-items: center;
-  background: var(--bootstrap-bg);
   display: flex;
   inset: 0;
   justify-content: center;

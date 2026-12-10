@@ -8,43 +8,52 @@
     <title></title>
     <style>
       :root {
-        --bootstrap-bg: #ffffff;
         --bootstrap-spinner-track: #e8e8e8;
         --bootstrap-spinner-color: #c5ac60;
       }
 
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme]) {
-          --bootstrap-bg: #1a1a1a;
-          --bootstrap-spinner-track: #333333;
+          --bootstrap-spinner-track: #424242;
           --bootstrap-spinner-color: #dac073;
         }
       }
 
-      :root[data-theme='light'],
-      :root[data-theme='Default'],
-      :root:not([data-theme]) {
-        --bootstrap-bg: #ffffff;
-        --bootstrap-spinner-track: #e8e8e8;
-        --bootstrap-spinner-color: #c5ac60;
+      :root[data-theme='Default'] {
+        --bootstrap-spinner-track: #b6e0e4;
+        --bootstrap-spinner-color: #ffffff;
       }
 
-      :root[data-theme='dark'],
-      :root[data-theme='DefaultDark'],
-      :root[data-theme*='Dark'] {
-        --bootstrap-bg: #1a1a1a;
-        --bootstrap-spinner-track: #333333;
+      :root[data-theme='DeepForest'] {
+        --bootstrap-spinner-track: #d7dfd7;
+        --bootstrap-spinner-color: #486249;
+      }
+
+      :root[data-theme='Funny'] {
+        --bootstrap-spinner-track: #dce5bc;
+        --bootstrap-spinner-color: #536b20;
+      }
+
+      :root[data-theme='Netcore'] {
+        --bootstrap-spinner-color: #0075c8;
+      }
+
+      :root[data-theme='Sand'] {
+        --bootstrap-spinner-track: #d9d3c4;
+        --bootstrap-spinner-color: #765936;
+      }
+
+      :root[data-theme*='dark' i] {
+        --bootstrap-spinner-track: #424242;
         --bootstrap-spinner-color: #dac073;
       }
 
       body {
-        background: var(--bootstrap-bg);
         margin: 0;
       }
 
       .bootstrap-loader {
         align-items: center;
-        background: var(--bootstrap-bg);
         display: flex;
         inset: 0;
         justify-content: center;
