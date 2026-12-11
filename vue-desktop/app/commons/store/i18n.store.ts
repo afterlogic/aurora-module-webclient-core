@@ -9,7 +9,6 @@ import { bumpLocaleGeneration } from '@/commons/i18n/localeGeneration'
  * Always English, for every locale.
  */
 export const LOCAL_TRANSLATION_OVERRIDES: Record<string, string> = {
-  'COREWEBCLIENT/LINK_RETURN_TO_ORIGINAL_VERSION': 'return to original version',
   'MAILWEBCLIENT/ACTION_OPEN_PREV_MESSAGE': 'Previous message',
   'MAILWEBCLIENT/ACTION_OPEN_NEXT_MESSAGE': 'Next message',
   'MAILWEBCLIENT/ACTION_UNSUBSCRIBE_MESSAGE': 'Unsubscribe',

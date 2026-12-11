@@ -3,7 +3,6 @@ import { computed } from 'vue'
 
 import ModalHost from '@/commons/components/modals/ModalHost.vue'
 import ReportPanel from '@/commons/components/ReportPanel.vue'
-import ReturnToOriginalVersionBanner from '@/commons/components/ReturnToOriginalVersionBanner.vue'
 import { isIntegratedDesktop } from '@/commons/config/api'
 import { t } from '@/commons/i18n/i18n'
 import { getAppEntry } from '@/commons/utils/appEntry'
@@ -185,7 +184,6 @@ const publicFileDataProps = computed(() => {
 
 <template>
   <div class="app-shell">
-    <ReturnToOriginalVersionBanner />
     <div class="app-shell__body">
       <div v-if="rootComponent === 'loading'" class="screens">
         <div class="public-page-card">
