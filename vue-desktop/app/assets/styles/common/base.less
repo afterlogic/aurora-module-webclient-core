@@ -32,6 +32,30 @@ body {
 	}
 }
 
+.app-shell {
+	display: flex;
+	flex-direction: column;
+	flex-wrap: nowrap;
+	height: 100%;
+
+	html.non-adjustable & {
+		height: auto;
+		min-height: 100%;
+	}
+}
+
+.app-shell__body {
+	position: relative;
+	flex-grow: 1;
+	min-height: 0;
+	overflow: hidden;
+
+	html.non-adjustable & {
+		overflow: visible;
+		min-height: auto;
+	}
+}
+
 #pSevenHidden {
 	height: 0;
 	overflow: hidden;
