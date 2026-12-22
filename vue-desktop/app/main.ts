@@ -11,6 +11,7 @@ import { useI18nStore, useSettingsStore } from '@/commons/store'
 import { isLoggedIn } from '@/commons/utils/auth'
 import { getStringSetting } from '@/commons/utils/settings'
 import { loadBootstrapData } from '@/features/bootstrap/composables/useBootstrap'
+import { applyApplicationData } from '@/features/bootstrap/utils/fetchApplicationData'
 import { selectInitialMobileLayout } from '@/features/bootstrap/utils/selectInitialMobileLayout'
 import { normalizeLegacyHashRoute } from '@/commons/utils/legacyHashRoute'
 import {
@@ -42,6 +43,7 @@ import { registerMailHeaderItem } from '@/features/mail/registerHeader'
 import { registerMessageViewerPlugins } from '@/features/mail/registerMessageViewerPlugins'
 import { prefetchMailAccountsSubEntities } from '@/features/mail/utils/prefetchMailAccountsSubEntities'
 import { registerMailDebugInfo } from '@/features/mail/utils/registerMailDebugInfo'
+import { requestMessageNewTabData } from '@/features/mail/utils/messageNewTabData'
 import { registerComposePlugins } from '@/features/mail-compose/registerComposePlugins'
 import { registerFileViewExpandIntegrations } from '@/commons/utils/registerFileViewExpandIntegrations'
 import { registerOpenPgpIntegrations } from '@/features/openpgp/registerOpenPgpIntegrations'
@@ -182,10 +184,19 @@ async function start(): Promise<void> {
     return
   }
 
-  await loadBootstrapData()
+  const messageNewTabData = isNewTabAppEntry(entry) ? await requestMessageNewTabData() : null
 
-  if (await selectInitialMobileLayout()) {
-    return
+  if (messageNewTabData) {
+    applyApplicationData(messageNewTabData.bootstrap)
+    for (const { key, data, updatedAt } of messageNewTabData.queries) {
+      queryClient.setQueryData(key, data, { updatedAt })
+    }
+  } else {
+    await loadBootstrapData()
+
+    if (await selectInitialMobileLayout()) {
+      return
+    }
   }
 
   applyAppEntryDocumentClass(entry)
@@ -208,7 +219,10 @@ async function start(): Promise<void> {
 
   initAjax(() => useSettingsStore().tenantName)
 
-  await setupQueryPersistence(queryClient)
+  // Keep data received from the opener in this tab's memory.
+  if (!messageNewTabData) {
+    await setupQueryPersistence(queryClient)
+  }
 
   if (isPublicAppEntry(entry)) {
     const app = createApp(PublicApp)

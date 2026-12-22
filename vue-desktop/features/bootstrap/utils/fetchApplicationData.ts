@@ -1,7 +1,11 @@
 import type { ApiClientPostParams, ResultObject, createApiClient } from '@/api/ajax'
 import { applyLocalTranslationOverrides } from '@/commons/store/i18n.store'
 import { applyDocumentTheme } from '@/commons/utils/theme'
-import { setAppData, setTranslations } from '@/commons/utils/storages/storages'
+import {
+  setAppData,
+  setTranslations,
+  type ApplicationDataSnapshot,
+} from '@/commons/utils/storages/storages'
 
 import {
   getBootstrapLanguage,
@@ -63,6 +67,12 @@ export interface FetchApplicationDataResult {
   language: string
 }
 
+export function applyApplicationData({ appData, translations }: ApplicationDataSnapshot): void {
+  setTranslations(applyLocalTranslationOverrides(translations))
+  setAppData(appData)
+  applyDocumentTheme()
+}
+
 function parseTranslationPayload(rawTranslations: unknown): Record<string, unknown> {
   if (rawTranslations && typeof rawTranslations === 'object') {
     return rawTranslations as Record<string, unknown>
@@ -113,13 +123,10 @@ export async function fetchAndApplyApplicationData(
     appData[module] = { ...(appData[module] as object | undefined), ...settings }
   }
 
-  setTranslations(applyLocalTranslationOverrides(translations))
-  setAppData({
-    ...appData,
-    AuthenticatedUserId: appDataResponse.AuthenticatedUserId,
+  applyApplicationData({
+    appData: { ...appData, AuthenticatedUserId: appDataResponse.AuthenticatedUserId },
+    translations,
   })
-
-  applyDocumentTheme()
 
   return {
     language: resolvedLanguage,

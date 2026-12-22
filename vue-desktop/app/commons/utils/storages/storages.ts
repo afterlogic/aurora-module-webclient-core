@@ -13,6 +13,18 @@ export const i18nStorage = new UniversalStorage('lazy')
 export const openPgpStorage = new OpenPgpStorage()
 
 let appDataSnapshot: Record<string, unknown> = {}
+let translationsSnapshot: Record<string, unknown> | null = null
+
+export interface ApplicationDataSnapshot {
+  appData: Record<string, unknown>
+  translations: Record<string, unknown>
+}
+
+export function getApplicationDataSnapshot(): ApplicationDataSnapshot | null {
+  return translationsSnapshot === null
+    ? null
+    : { appData: appDataSnapshot, translations: translationsSnapshot }
+}
 
 export const setAppData = (value: Record<string, unknown>) => {
   appDataSnapshot = { ...value }
@@ -37,5 +49,6 @@ export function patchAppDataSection(
 }
 
 export const setTranslations = (value: Record<string, unknown>) => {
+  translationsSnapshot = value
   i18nStorage.setStorage(new TranslationsStorage(value))
 }
