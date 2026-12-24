@@ -20,6 +20,7 @@ withDefaults(
 )
 
 const innerRef = ref<HTMLElement | null>(null)
+const trackRef = ref<HTMLElement | null>(null)
 
 const {
   isScrollable,
@@ -33,7 +34,7 @@ const {
   onMouseEnter,
   onMouseLeave,
   onThumbMouseDown,
-} = useCustomScrollbar(innerRef)
+} = useCustomScrollbar(innerRef, trackRef)
 
 const scrollbarClass = computed(() => ({
   'customscroll-scrollbar': true,
@@ -64,8 +65,8 @@ defineExpose({
     </div>
     <div
       v-show="isScrollable"
+      ref="trackRef"
       :class="scrollbarClass"
-      style="height: 100%"
     >
       <div
         :style="{

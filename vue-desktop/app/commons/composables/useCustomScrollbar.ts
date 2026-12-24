@@ -50,6 +50,7 @@ const DEFAULT_MIN_THUMB_HEIGHT_PERCENT = 7
 
 export function useCustomScrollbar(
   scrollElementRef: Ref<HTMLElement | null>,
+  trackElementRef: Ref<HTMLElement | null>,
   options: UseCustomScrollbarOptions = {},
 ): UseCustomScrollbarReturn {
   const {
@@ -59,6 +60,7 @@ export function useCustomScrollbar(
   const scrollTopPx = ref(0)
   const viewportHeight = ref(0)
   const contentHeight = ref(0)
+  const trackHeight = ref(0)
   const isDragging = ref(false)
   const isHovering = ref(false)
 
@@ -88,6 +90,8 @@ export function useCustomScrollbar(
     return Math.max(scrollRatio.value * 100, minThumbHeightPercent)
   })
 
+  const thumbTravel = computed(() => trackHeight.value * (1 - thumbHeightPercent.value / 100))
+
   const thumbOffsetPx = computed(() => {
     const el = scrollElementRef.value
 
@@ -101,16 +105,13 @@ export function useCustomScrollbar(
       return 0
     }
 
-    const ratio = scrollTopPx.value / maxScroll
-    const trackHeight = viewportHeight.value
-    const thumbHeight = (thumbHeightPercent.value / 100) * trackHeight
-    const maxOffset = trackHeight - thumbHeight
-
-    return ratio * maxOffset
+    const scrollProgress = Math.max(0, Math.min(1, scrollTopPx.value / maxScroll))
+    return scrollProgress * thumbTravel.value
   })
 
   function readMetrics(): void {
     const el = scrollElementRef.value
+    trackHeight.value = trackElementRef.value?.clientHeight ?? 0
 
     if (!el) {
       viewportHeight.value = 0
@@ -206,13 +207,11 @@ export function useCustomScrollbar(
 
     const maxScroll = contentHeight.value - viewportHeight.value
 
-    if (maxScroll <= 0) {
+    if (maxScroll <= 0 || thumbTravel.value <= 0) {
       return
     }
 
-    const trackHeight = viewportHeight.value
-    const thumbTravel = trackHeight * (1 - thumbHeightPercent.value / 100)
-    const pixelsPerCoordinate = thumbTravel > 0 ? maxScroll / thumbTravel : 1
+    const pixelsPerCoordinate = maxScroll / thumbTravel.value
     const deltaCoord = event.clientY - dragStartCoord
     const newScrollTop = Math.max(
       0,
@@ -220,6 +219,7 @@ export function useCustomScrollbar(
     )
 
     el.scrollTop = newScrollTop
+    scrollTopPx.value = el.scrollTop
   }
 
   function onDocumentMouseUp(): void {
@@ -248,6 +248,9 @@ export function useCustomScrollbar(
     })
 
     resizeObserver.observe(el)
+    if (trackElementRef.value) {
+      resizeObserver.observe(trackElementRef.value)
+    }
 
     // MutationObserver — content changes (dom nodes added/removed)
     mutationObserver = new MutationObserver(() => {
