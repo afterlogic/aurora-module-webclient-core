@@ -5,6 +5,7 @@
   "ContactsWebclient",
   "CoreParanoidEncryptionWebclientPlugin",
   "CoreWebclient",
+  "EditorSummernoteWebclient",
   "FilesWebclient",
   "MailNotesPlugin",
   "MailSaveMessageAsPdfPlugin",
