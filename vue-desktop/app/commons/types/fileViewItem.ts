@@ -1,5 +1,3 @@
-import type { MailMessageFull } from '@/features/mail/utils/mailMessageFull'
-
 export type FileViewActionId = 'view' | 'download' | 'expand' | 'import'
 
 export interface MailEmlExpandContext {
@@ -48,7 +46,6 @@ export interface FileViewItem {
   expandLoaded: boolean
   expandContext?: FileViewExpandContext
   content?: string
-  replyToMessage?: MailMessageFull
 }
 
 export function createEmptyFileViewItemActions(): FileViewItemActions {

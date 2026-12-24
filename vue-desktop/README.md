@@ -6,7 +6,25 @@ Each module owns the code under its own `vue-desktop/features` and
 `src` tree. Edit the module sources directly. The Vite development server
 mirrors those changes for hot reload.
 
-Build from a checkout containing the modules listed in `required-modules.json`.
+The build uses the Next sources available in the checkout. To add a module,
+place a TypeScript file under its `vue-desktop/entry` directory and default-export
+an object that `satisfies DesktopModule` (from `@/commons/desktopModules`).
+Use `routes` to supply main-window routes and `newTabRoutes` for message-window
+routes. Registration functions can use AppData to check whether their features
+are enabled. Entry filenames must be unique across modules and are loaded in
+filename order.
+
+To load global styles, add a Less file under the same entry directory and import
+the module stylesheet using `@/assets/styles/features/…`. The build includes
+these Less files in filename order after the core styles so they share the core
+mixins and theme. Use unique filenames and a numeric prefix when the cascade
+depends on order.
+
+An import under `@/features/` or `@/assets/styles/features/` requires the
+referenced Next source to be installed. The assembler reports the
+consumer and the missing import. The Mail composer, for example, requires the
+Next styles from EditorSummernoteWebclient.
+
 From the Aurora installation root, `./builder.sh -t npm` installs dependencies
 and `./builder.sh -t build-desktop` publishes assets to `static/vue-desktop`.
 Set `VITE_WEBCLIENT_BACKEND_ORIGIN` and `VITE_API_PATH` when running

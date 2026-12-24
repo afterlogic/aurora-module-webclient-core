@@ -6,62 +6,27 @@ import type { Router } from 'vue-router'
 import { initAjax } from '@/api/ajax'
 import { queryClient } from '@/api-client'
 import { setupQueryPersistence } from '@/query-persister'
+import { desktopModules } from '@/commons/desktopModules'
 import { createMainRouter, createNewTabRouter } from '@/commons/router'
 import { useI18nStore, useSettingsStore } from '@/commons/store'
 import { isLoggedIn } from '@/commons/utils/auth'
 import { getStringSetting } from '@/commons/utils/settings'
 import { loadBootstrapData } from '@/features/bootstrap/composables/useBootstrap'
-import { applyApplicationData } from '@/features/bootstrap/utils/fetchApplicationData'
 import { selectInitialMobileLayout } from '@/features/bootstrap/utils/selectInitialMobileLayout'
 import { normalizeLegacyHashRoute } from '@/commons/utils/legacyHashRoute'
 import {
   applyAppEntryDocumentClass,
-  getAppEntry,
   initAppEntry,
   isNewTabAppEntry,
   isPublicAppEntry,
   type AppEntry,
 } from '@/commons/utils/appEntry'
 import { redirectPublicFilesListToLegacyIfNeeded } from '@/commons/utils/publicFilesListUrl'
-import { registerLoginFormControls } from '@/features/login/registerLoginFormControls'
-import { registerSignupFormControls } from '@/features/mail-signup/registerSignupFormControls'
-import { redirectToCustomLoginIfConfigured } from '@/features/login/utils/customLoginRedirect'
-import { redirectOAuthReturnToBackendIfNeeded } from '@/features/login/utils/oauthCallback'
-import { redirectVerifySecurityKeyToBackendIfNeeded } from '@/features/security/utils/verifySecurityKeyRedirect'
 import { fadeColorDirective } from '@/commons/directives/fadeColorDirective'
 import { tooltipDirective } from '@/commons/directives/tooltipDirective'
-import { registerContactsHeaderItem } from '@/features/contacts/registerHeader'
-import { registerCalendarHeaderItem } from '@/features/calendar/registerHeader'
-import { registerTasksHeaderItem } from '@/features/tasks/registerHeader'
-import { registerCalendarPlugins } from '@/features/calendar/registerCalendarPlugins'
-import { registerFilesHeaderItem } from '@/features/files/registerHeader'
-import { registerFilesComposeIntegration } from '@/features/files/registerComposeFilesIntegration'
-import { registerMailSaveAttachmentsIntegration } from '@/features/files/registerMailSaveAttachmentsIntegration'
-import { isFilesFeatureAvailable } from '@/features/files/utils/isFilesFeatureAvailable'
-import { registerSharedContacts } from '@/features/shared-contacts/registerSharedContacts'
-import { registerMailHeaderItem } from '@/features/mail/registerHeader'
-import { registerMessageViewerPlugins } from '@/features/mail/registerMessageViewerPlugins'
-import { prefetchMailAccountsSubEntities } from '@/features/mail/utils/prefetchMailAccountsSubEntities'
-import { registerMailDebugInfo } from '@/features/mail/utils/registerMailDebugInfo'
-import { requestMessageNewTabData } from '@/features/mail/utils/messageNewTabData'
-import { registerComposePlugins } from '@/features/mail-compose/registerComposePlugins'
-import { registerFileViewExpandIntegrations } from '@/commons/utils/registerFileViewExpandIntegrations'
-import { registerOpenPgpIntegrations } from '@/features/openpgp/registerOpenPgpIntegrations'
-import { registerDownloadAllAsZipIntegration } from '@/features/mail-zip/registerDownloadAllAsZipIntegration'
-import { registerMailWebclientComposeApi } from '@/features/mail-compose/utils/composePublicApi'
-import { registerAutoRefresh } from '@/features/auto-refresh/registerAutoRefresh'
 import { scheduleInitUserTimezone } from '@/features/core-webclient/utils/initUserTimezone'
 import { initAppTabFeatures } from '@/commons/utils/initAppTabFeatures'
 import { registerBeforeUnloadGuard } from '@/commons/utils/registerBeforeUnloadGuard'
-import { registerContactsWebclientApi } from '@/features/contacts/utils/contactsPublicApi'
-import { registerSettingsHeader } from '@/features/settings/registerSettingsHeader'
-import { registerSettingsModule } from '@/features/settings/registerSettings'
-import { registerAppNewItems } from '@/features/registerAppNewItems'
-import { registerMailNotesIntegration } from '@/features/mail-notes/registerMailNotesIntegration'
-import { registerMailNotesHeaderItem } from '@/features/mail-notes/registerHeader'
-import { registerMailCustomLabels } from '@/features/mail-custom-labels/registerMailCustomLabels'
-import { registerRocketChatModule } from '@/features/rocketchat/registerRocketChat'
-import { isAppModuleConfigured } from '@/commons/utils/appModules'
 import App from './App.vue'
 import PublicApp from './PublicApp.vue'
 import NewTabApp from './NewTabApp.vue'
@@ -137,38 +102,6 @@ function resolveRouter(entry: AppEntry): Router {
   return createMainRouter(isLoggedIn())
 }
 
-function registerMainModules(router: Router): void {
-  if (isAppModuleConfigured('mail')) {
-    registerMailHeaderItem()
-    registerMailDebugInfo()
-    registerMailWebclientComposeApi(router)
-  }
-  registerContactsHeaderItem()
-  registerCalendarHeaderItem()
-  registerTasksHeaderItem()
-  registerCalendarPlugins()
-  if (isFilesFeatureAvailable()) {
-    registerFilesHeaderItem()
-    registerFilesComposeIntegration()
-    registerMailSaveAttachmentsIntegration()
-  }
-  registerSharedContacts()
-  registerComposePlugins()
-  registerMessageViewerPlugins()
-  registerMailCustomLabels()
-  registerMailNotesIntegration()
-  registerMailNotesHeaderItem()
-  registerRocketChatModule()
-  registerFileViewExpandIntegrations()
-  registerOpenPgpIntegrations()
-  registerDownloadAllAsZipIntegration()
-  registerAutoRefresh()
-  registerSettingsModule()
-  registerSettingsHeader()
-  registerContactsWebclientApi(router)
-  registerAppNewItems(router)
-}
-
 async function start(): Promise<void> {
   if (redirectPublicFilesListToLegacyIfNeeded()) {
     return
@@ -176,22 +109,21 @@ async function start(): Promise<void> {
 
   const entry = initAppEntry()
 
-  if (redirectOAuthReturnToBackendIfNeeded()) {
+  if (desktopModules.some((module) => module.redirectBeforeBootstrap?.())) {
     return
   }
 
-  if (redirectVerifySecurityKeyToBackendIfNeeded()) {
-    return
-  }
-
-  const messageNewTabData = isNewTabAppEntry(entry) ? await requestMessageNewTabData() : null
-
-  if (messageNewTabData) {
-    applyApplicationData(messageNewTabData.bootstrap)
-    for (const { key, data, updatedAt } of messageNewTabData.queries) {
-      queryClient.setQueryData(key, data, { updatedAt })
+  let restoredNewTabData = false
+  if (isNewTabAppEntry(entry)) {
+    for (const module of desktopModules) {
+      if (await module.loadNewTabData?.()) {
+        restoredNewTabData = true
+        break
+      }
     }
-  } else {
+  }
+
+  if (!restoredNewTabData) {
     await loadBootstrapData()
 
     if (await selectInitialMobileLayout()) {
@@ -205,7 +137,7 @@ async function start(): Promise<void> {
     normalizeLegacyHashRoute()
   }
 
-  if (entry.kind === 'main' && redirectToCustomLoginIfConfigured()) {
+  if (entry.kind === 'main' && desktopModules.some((module) => module.redirectAfterBootstrap?.())) {
     return
   }
 
@@ -214,13 +146,14 @@ async function start(): Promise<void> {
 
   useI18nStore().setLanguage(getStringSetting('Core.Language', 'English'))
 
-  registerLoginFormControls()
-  registerSignupFormControls()
+  for (const module of desktopModules) {
+    module.registerFormControls?.()
+  }
 
   initAjax(() => useSettingsStore().tenantName)
 
   // Keep data received from the opener in this tab's memory.
-  if (!messageNewTabData) {
+  if (!restoredNewTabData) {
     await setupQueryPersistence(queryClient)
   }
 
@@ -240,17 +173,18 @@ async function start(): Promise<void> {
 
   const router = resolveRouter(entry)
 
-  if (isLoggedIn() && (entry.kind === 'main' || isNewTabAppEntry(entry))) {
+  if (isLoggedIn()) {
     if (entry.kind === 'main') {
-      registerMainModules(router)
-      if (isAppModuleConfigured('mail')) {
-        void prefetchMailAccountsSubEntities()
+      for (const module of desktopModules) {
+        module.registerMain?.(router)
       }
-    } else {
-      // Message new-tab still shows attachments; expand plugins must register there too.
-      registerMessageViewerPlugins()
-      registerFileViewExpandIntegrations()
-      registerDownloadAllAsZipIntegration()
+      for (const module of desktopModules) {
+        module.registerNewItems?.(router)
+      }
+    } else if (isNewTabAppEntry(entry)) {
+      for (const module of desktopModules) {
+        module.registerNewTab?.(router)
+      }
     }
   }
 

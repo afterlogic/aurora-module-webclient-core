@@ -1,14 +1,15 @@
 import { initAppTab, disposeAppTabForTests } from '@/commons/composables/useAppTab'
 import { initSessionTimeout } from '@/commons/utils/initSessionTimeout'
-import { disposeMailUnseenCountForTests } from '@/features/mail/composables/useMailUnseenCount'
+import { desktopModules } from '@/commons/desktopModules'
 
 export function initAppTabFeatures(): void {
-  // Mail unseen is subscribed via MailUnseenCountHost (useQuery in component context).
   initAppTab()
   initSessionTimeout()
 }
 
 export function disposeAppTabFeaturesForTests(): void {
   disposeAppTabForTests()
-  disposeMailUnseenCountForTests()
+  for (const module of desktopModules) {
+    module.disposeAppTabForTests?.()
+  }
 }

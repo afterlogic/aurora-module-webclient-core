@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import { t } from '@/commons/i18n/i18n'
-import { getSettingsTabSections } from '@/features/settings/utils/settingsTabSectionsRegistry'
+import { getSettingsTabSections } from '@/commons/settings/utils/settingsTabSectionsRegistry'
 
 import { useCommonSettingsForm } from '../../composables/useCommonSettingsForm'
 import { TimeFormat } from '../../utils/timeFormat'

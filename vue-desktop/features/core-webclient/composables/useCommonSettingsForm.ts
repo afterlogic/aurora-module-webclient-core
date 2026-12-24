@@ -7,7 +7,7 @@ import { isMobileView } from '@/commons/utils/settings'
 import { applyDocumentTheme } from '@/commons/utils/theme'
 import { reloadApplicationLocale } from '@/features/bootstrap/utils/reloadApplicationLocale'
 
-import { useSettingsTabLifecycle } from '@/features/settings/composables/useSettingsTabLifecycle'
+import { useSettingsTabLifecycle } from '@/commons/settings/composables/useSettingsTabLifecycle'
 
 import { useCommonSettings } from './useCommonSettings'
 import { useUpdateCoreSettingsMutation } from '../queries/updateCoreSettings.mutation'

@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/vue-query'
 
-import { postMailMethod } from '@/features/mail/utils/mailApi'
+import { getAjax } from '@/api/ajax'
+import { isFailedApiResult, shouldDisplayApiError } from '@/api/processApiResponse'
+import { showErrorByCode } from '@/commons/utils/apiErrors'
 
 export interface ChangeMailPasswordParameters extends Record<string, unknown> {
   AccountId: number
@@ -10,6 +12,15 @@ export interface ChangeMailPasswordParameters extends Record<string, unknown> {
 
 export function useChangeMailPasswordMutation() {
   return useMutation({
-    mutationFn: (parameters: ChangeMailPasswordParameters) => postMailMethod('ChangePassword', parameters),
+    async mutationFn(parameters: ChangeMailPasswordParameters) {
+      const response = await getAjax().post({ module: 'Mail', method: 'ChangePassword', parameters })
+      if (isFailedApiResult(response.Result)) {
+        if (shouldDisplayApiError(response.ErrorCode)) {
+          showErrorByCode(response)
+        }
+        throw new Error('Mail API request failed')
+      }
+      return response.Result
+    },
   })
 }

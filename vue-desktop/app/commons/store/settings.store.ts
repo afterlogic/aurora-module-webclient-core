@@ -26,12 +26,12 @@ import {
   getSignupPath,
 } from '@/commons/utils/loginHashRoutes'
 import { is24HourTimeFormat } from '@/commons/utils/timeFormat'
-import { SortOrder, type SortOrderValue } from '@/features/mail/config/messageTypes'
+import { SortOrder, type SortOrderValue } from '@/commons/config/mailSortOrder'
 import {
   StarredMessagesSource,
   parseStarredMessagesSource,
   type StarredMessagesSourceValue,
-} from '@/features/mail/config/starredMessagesSource'
+} from '@/commons/config/starredMessagesSource'
 
 export interface LanguageItem {
   name: string

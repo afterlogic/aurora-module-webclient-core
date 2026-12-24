@@ -4,8 +4,11 @@ import {
   HEADER_MODULE_IDS,
   type AppModuleId,
 } from '@/commons/config/appModules'
-import { getRawSetting, isClientModuleAvailable } from '@/commons/utils/settings'
-import { isCalendarTasksAllowed } from '@/features/calendar/utils/isCalendarTasksAllowed'
+import { getBoolSetting, getRawSetting, isClientModuleAvailable } from '@/commons/utils/settings'
+
+function isCalendarTasksAllowed(): boolean {
+  return getBoolSetting('Calendar.AllowTasks', false)
+}
 
 export function isAppModuleConfigured(moduleId: AppModuleId): boolean {
   const config = APP_MODULES[moduleId]

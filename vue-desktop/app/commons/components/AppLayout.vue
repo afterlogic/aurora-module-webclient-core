@@ -1,20 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { storeToRefs } from 'pinia'
 
 import AppTabsbar from './AppTabsbar.vue'
 import AppTooltip from '@/commons/components/AppTooltip.vue'
 import ModalPortal from '@/commons/components/modals/ModalPortal.vue'
 import ReportPanel from '@/commons/components/ReportPanel.vue'
-import ComposePopupHost from '@/features/mail-compose/components/ComposePopupHost.vue'
-import { useComposePopupStore } from '@/features/mail-compose/stores/composePopup.store'
+import { desktopModules } from '@/commons/desktopModules'
 import { useAppHeaderStore } from '@/commons/store/appHeader.store'
 import { useSettingsStore } from '@/commons/store'
 import { isLoggedIn } from '@/commons/utils/auth'
 import { isPublicMode } from '@/commons/utils/publicMode'
 
-const composePopupStore = useComposePopupStore()
-const { isOpen: isComposePopupOpen } = storeToRefs(composePopupStore)
+const layoutComponents = desktopModules.flatMap(({ layoutComponent }) => layoutComponent ?? [])
 
 const props = withDefaults(
   defineProps<{
@@ -51,5 +48,5 @@ const showHeader = computed(
     </div>
   </div>
   <div id="pSevenHidden"></div>
-  <ComposePopupHost v-if="isComposePopupOpen" />
+  <component :is="component" v-for="(component, index) in layoutComponents" :key="index" />
 </template>

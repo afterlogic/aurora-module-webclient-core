@@ -1,27 +1,25 @@
-import { cpSync, existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { cpSync, existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
+import { parse } from 'vue/compiler-sfc'
 
 const project = dirname(fileURLToPath(import.meta.url))
 const modules = resolve(project, '../..')
 const assembled = join(project, 'src')
 
-function getMissingModules() {
-  const required = JSON.parse(readFileSync(join(project, 'required-modules.json'), 'utf8'))
-  return required.filter((module) => !existsSync(join(modules, module, 'vue-desktop', 'features')))
-}
-
 export function getDesktopSourceRoots() {
-  const roots = [[join(project, 'app'), assembled]]
+  const roots = [[join(project, 'app'), assembled, 'CoreWebclient']]
   for (const module of readdirSync(modules).sort()) {
     const root = join(modules, module, 'vue-desktop')
     for (const [kind, destination] of [
       ['features', 'features'],
       ['styles', 'assets/styles/features'],
+      ['entry', 'modules'],
     ]) {
       const source = join(root, kind)
       if (existsSync(source)) {
-        roots.push([source, join(assembled, destination)])
+        roots.push([source, join(assembled, destination), module])
       }
     }
   }
@@ -29,10 +27,7 @@ export function getDesktopSourceRoots() {
 }
 
 export function assembleDesktop(roots = getDesktopSourceRoots()) {
-  const missing = getMissingModules()
-  if (missing.length > 0) {
-    throw new Error(`Missing desktop sources for Aurora modules: ${missing.join(', ')}`)
-  }
+  validateModuleImports(roots)
   if (existsSync(assembled)) {
     if (lstatSync(assembled).isSymbolicLink() || realpathSync(assembled) !== join(realpathSync(project), 'src')) {
       throw new Error('Desktop build directory must be a local directory')
@@ -42,6 +37,7 @@ export function assembleDesktop(roots = getDesktopSourceRoots()) {
   for (const [source, destination] of roots) {
     cpSync(source, destination, { recursive: true, force: false, errorOnExist: true })
   }
+  writeDesktopStyles()
 }
 
 export function getAssembledPath(roots, path) {
@@ -54,14 +50,88 @@ export function getAssembledPath(roots, path) {
   return undefined
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.includes('--check')) {
-    const missing = getMissingModules()
-    if (missing.length > 0) {
-      console.log(`Desktop build skipped; missing module sources: ${missing.join(', ')}`)
-      process.exitCode = 1
+export function writeDesktopStyles() {
+  const entries = join(assembled, 'modules')
+  const styles = existsSync(entries)
+    ? readdirSync(entries).filter((name) => name.endsWith('.less')).sort()
+    : []
+  // Use one Less compilation so the module styles share the core theme and cascade.
+  const imports = styles.map((name) => '@import "../../modules/' + name + '";')
+  writeFileSync(join(assembled, 'assets/styles/module-styles.less'), imports.join('\n') + '\n')
+}
+
+function* listFiles(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const file = join(directory, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name !== '__tests__') {
+        yield* listFiles(file)
+      }
+    } else {
+      yield file
     }
-  } else {
-    assembleDesktop()
   }
+}
+
+function getModuleImports(file) {
+  const extension = extname(file)
+  if (!['.ts', '.tsx', '.js', '.jsx', '.vue', '.less', '.css'].includes(extension)) {
+    return []
+  }
+
+  const source = readFileSync(file, 'utf8')
+  const descriptor = extension === '.vue' ? parse(source, { filename: file }).descriptor : undefined
+  const isStyle = extension === '.less' || extension === '.css'
+  const scripts = descriptor
+    ? [descriptor.script?.content, descriptor.scriptSetup?.content].filter(Boolean)
+    : isStyle ? [] : [source]
+  const styles = descriptor
+    ? descriptor.styles.map(({ content }) => content)
+    : isStyle ? [source] : []
+  const imports = scripts.flatMap((script) => ts.preProcessFile(script, true, true).importedFiles
+    .map(({ fileName }) => fileName))
+  for (const style of styles) {
+    for (const match of style.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@import\s+(?:\([^)]*\)\s*)?['"]([^'"]+)['"]/gm)) {
+      imports.push(match[1])
+    }
+  }
+  return imports.filter((name) => name.startsWith('@/features/') ||
+    name.startsWith('@/assets/styles/features/'))
+}
+
+function validateModuleImports(roots) {
+  const files = new Map()
+  for (const [source, destination, module] of roots) {
+    for (const file of listFiles(source)) {
+      files.set(join(destination, relative(source, file)), { file, module })
+    }
+  }
+
+  const extensions = ['.ts', '.tsx', '.js', '.jsx', '.d.ts']
+  const missing = new Map()
+  for (const { file, module } of files.values()) {
+    for (const specifier of getModuleImports(file)) {
+      const target = join(assembled, specifier.slice(2))
+      const candidates = [
+        target,
+        ...extensions.map((extension) => target + extension),
+        ...extensions.map((extension) => join(target, 'index' + extension)),
+      ]
+      if (!candidates.some((candidate) => files.has(candidate))) {
+        const key = module + ': ' + specifier
+        if (!missing.has(key)) {
+          missing.set(key, module + ' imports missing desktop source ' + specifier +
+            ' (' + relative(modules, file).split(sep).join('/') + ')')
+        }
+      }
+    }
+  }
+
+  if (missing.size > 0) {
+    throw new Error('Missing Next module dependencies:\n' + [...missing.values()].join('\n'))
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  assembleDesktop()
 }

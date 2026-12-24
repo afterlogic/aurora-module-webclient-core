@@ -1,19 +1,15 @@
 import { CancelledError, QueryClient, type QueryFunctionContext } from '@tanstack/vue-query'
 
 import { getAjax } from '@/api/ajax'
-import {
-  getFolderCountsGeneration,
-  getPendingFolderCountChanges,
-  isFolderCountsMethod,
-} from '@/features/mail/utils/folderCountsSync'
+import { desktopModules } from '@/commons/desktopModules'
 
 async function defaultQueryFn({ queryKey, signal }: QueryFunctionContext) {
   const module = queryKey[0] as string
   const method = queryKey[1] as string
   const parameters = queryKey[2]
-  const tracksFolderCounts = isFolderCountsMethod(module, method)
-  const generationAtStart = tracksFolderCounts ? getFolderCountsGeneration() : 0
-  const pendingAtStart = tracksFolderCounts ? getPendingFolderCountChanges() : 0
+  const responseChecks = desktopModules.flatMap(({ queryResponseIsStale }) =>
+    queryResponseIsStale?.(module, method) ?? [],
+  )
   const response = await getAjax().post({
     module,
     method,
@@ -21,10 +17,7 @@ async function defaultQueryFn({ queryKey, signal }: QueryFunctionContext) {
     signal,
   })
 
-  if (
-    tracksFolderCounts &&
-    (generationAtStart !== getFolderCountsGeneration() || pendingAtStart > 0)
-  ) {
+  if (responseChecks.some((check) => check())) {
     const current = queryClient.getQueryData(queryKey)
 
     if (current !== undefined) {

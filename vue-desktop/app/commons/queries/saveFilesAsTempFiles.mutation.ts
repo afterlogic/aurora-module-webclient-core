@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/vue-query'
 import { getAjax } from '@/api/ajax'
 import { isFailedApiResult, shouldDisplayApiError } from '@/api/processApiResponse'
 import { showErrorByCode } from '@/commons/utils/apiErrors'
-import type { ComposeUploadedFile } from '@/features/mail-compose/types/uploadedFile'
+import type { ComposeUploadedFile } from '@/commons/types/uploadedFile'
 
 export interface SaveFilesAsTempFileSourceItem {
   Storage: string

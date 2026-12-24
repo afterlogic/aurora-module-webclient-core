@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 import { copyFileSync, mkdirSync, rmSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -8,7 +8,7 @@ import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
 import { createWebclientEntryProxyPlugin } from './vite.webclientEntryProxy'
-import { assembleDesktop, getAssembledPath, getDesktopSourceRoots } from './assemble.mjs'
+import { assembleDesktop, getAssembledPath, getDesktopSourceRoots, writeDesktopStyles } from './assemble.mjs'
 
 const DEFAULT_WEBCLIENT_BACKEND_PATH = '/'
 
@@ -47,6 +47,7 @@ function getWebclientBackendTarget(env: Record<string, string>): string {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const sourceRoots = getDesktopSourceRoots()
+  const assembledRoot = fileURLToPath(new URL('./src', import.meta.url))
   assembleDesktop(sourceRoots)
   const env = loadEnv(mode, process.cwd(), '')
   const webclientBackendTarget = getWebclientBackendTarget(env)
@@ -82,6 +83,10 @@ export default defineConfig(({ mode }) => {
             } else if (event === 'unlink') {
               rmSync(target, { force: true })
             }
+            if ((event === 'add' || event === 'unlink') && path.endsWith('.less') &&
+              dirname(target) === join(assembledRoot, 'modules')) {
+              writeDesktopStyles()
+            }
           })
         },
       },
@@ -92,7 +97,7 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
-        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        '@': assembledRoot,
         // Summernote requires jQuery 3.x UMD build; avoid Vite resolving to jQuery 4 module entry.
         jquery: 'jquery/dist/jquery.js',
       },
@@ -102,9 +107,6 @@ export default defineConfig(({ mode }) => {
       lightningcss: {
         errorRecovery: true,
       },
-    },
-    optimizeDeps: {
-      include: ['jquery', 'summernote/dist/summernote-lite.js'],
     },
     server: {
       host: '0.0.0.0',

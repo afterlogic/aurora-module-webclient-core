@@ -2,20 +2,18 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-import { openDebugReport } from '@/commons/composables/useDebugReport'
 import { logout } from '@/commons/composables/useLogout'
+import { desktopModules } from '@/commons/desktopModules'
 import { t } from '@/commons/i18n/i18n'
 import { useAppHeaderStore } from '@/commons/store/appHeader.store'
 import { useSettingsStore } from '@/commons/store'
-import { isAppModuleConfigured } from '@/commons/utils/appModules'
 import { isLoggedIn } from '@/commons/utils/auth'
 import { isPublicMode } from '@/commons/utils/publicMode'
-import { useMailHeaderRegistration } from '@/features/mail/composables/useMailHeaderRegistration'
 
 import AppHeaderItem from './app-header/AppHeaderItem.vue'
 
-if (isAppModuleConfigured('mail')) {
-  useMailHeaderRegistration()
+for (const module of desktopModules) {
+  module.setupHeader?.()
 }
 
 const router = useRouter()
@@ -50,7 +48,8 @@ async function onLogoutClick(): Promise<void> {
 }
 
 async function onDebugClick(): Promise<void> {
-  await openDebugReport()
+  const provider = desktopModules.find((module) => module.openDebugReport)
+  await provider?.openDebugReport?.()
 }
 
 function onMobileClick(): void {

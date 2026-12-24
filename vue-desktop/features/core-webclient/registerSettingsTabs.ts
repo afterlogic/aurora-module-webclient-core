@@ -2,8 +2,8 @@ import { markRaw } from 'vue'
 
 import { getBoolSetting } from '@/commons/utils/settings'
 
-import { registerSettingsTab } from '@/features/settings/utils/settingsTabsRegistry'
-import { registerSettingsTabSection } from '@/features/settings/utils/settingsTabSectionsRegistry'
+import { registerSettingsTab } from '@/commons/settings/utils/settingsTabsRegistry'
+import { registerSettingsTabSection } from '@/commons/settings/utils/settingsTabSectionsRegistry'
 
 import ChangePasswordSection from './components/settings/ChangePasswordSection.vue'
 import CommonSettingsForm from './components/settings/CommonSettingsForm.vue'

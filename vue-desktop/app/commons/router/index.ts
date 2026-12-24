@@ -1,73 +1,13 @@
 import { createRouter, createWebHashHistory, type Router, type RouteRecordRaw } from 'vue-router'
 
+import { desktopModules } from '@/commons/desktopModules'
+import { registerUnsavedChangesLeaveGuard } from '@/commons/router/registerUnsavedChangesLeaveGuard'
 import {
   getDefaultAnonymScreenPath,
   getDefaultUserScreenPath,
   getLoginPath,
   isPublicAnonymousRoute,
-} from '@/features/login/utils/hashModuleNames'
-import { createLoginRoutes } from '@/features/login/router'
-import { createSignupRoutes } from '@/features/mail-signup/router'
-import { createContactsRoutes } from '@/features/contacts/router'
-import { createCalendarRoutes } from '@/features/calendar/router'
-import { createTasksRoutes } from '@/features/tasks/router'
-import { createFilesRoutes } from '@/features/files/router'
-import { createMailComposeRoutes } from '@/features/mail-compose/router'
-import { createMailRoutes } from '@/features/mail/router'
-import { createSettingsRoutes } from '@/features/settings/router'
-import { createChatRoutes } from '@/features/rocketchat/router'
-import { registerComposeLeaveGuard } from '@/features/mail-compose/utils/registerComposeLeaveGuard'
-import { registerUnsavedChangesLeaveGuard } from '@/commons/router/registerUnsavedChangesLeaveGuard'
-import { isTasksFeatureAvailable } from '@/features/tasks/utils/isTasksFeatureAvailable'
-
-function createAuthenticatedRoutes(): RouteRecordRaw[] {
-  return [
-    ...createLoginRoutes(),
-    ...createSignupRoutes(),
-    {
-      path: '/',
-      redirect: getDefaultUserScreenPath(),
-    },
-    ...createMailComposeRoutes(),
-    ...createMailRoutes(),
-    ...createContactsRoutes(),
-    ...createCalendarRoutes(),
-    ...(isTasksFeatureAvailable() ? createTasksRoutes() : []),
-    ...createFilesRoutes(),
-    ...createChatRoutes(),
-    ...createSettingsRoutes(),
-  ]
-}
-
-function createStandardAnonymousRoutes(): RouteRecordRaw[] {
-  return [
-    ...createLoginRoutes(),
-    ...createSignupRoutes(),
-    ...createMailComposeRoutes(),
-    ...createMailRoutes(),
-    ...createContactsRoutes(),
-    ...createCalendarRoutes(),
-    ...(isTasksFeatureAvailable() ? createTasksRoutes() : []),
-    ...createFilesRoutes(),
-    ...createChatRoutes(),
-    ...createSettingsRoutes(),
-    {
-      path: '/',
-      redirect: getDefaultAnonymScreenPath(),
-    },
-  ]
-}
-
-function createNewTabRoutes(): RouteRecordRaw[] {
-  return [
-    {
-      path: '/',
-      redirect: getDefaultUserScreenPath(),
-    },
-    ...createMailComposeRoutes(),
-    ...createMailRoutes(),
-  ]
-}
+} from '@/commons/utils/loginHashRoutes'
 
 function registerAnonymousAuthGuard(router: Router): void {
   router.beforeEach((to) => {
@@ -86,25 +26,40 @@ function createHashRouter(routes: RouteRecordRaw[]): Router {
   })
 }
 
-export function createMainRouter(isAuthenticated: boolean): Router {
-  const routes = isAuthenticated ? createAuthenticatedRoutes() : createStandardAnonymousRoutes()
-  const router = createHashRouter(routes)
-
-  if (!isAuthenticated) {
-    registerAnonymousAuthGuard(router)
+function registerModuleRouteGuards(router: Router): void {
+  for (const module of desktopModules) {
+    module.registerRouteGuards?.(router)
   }
+}
+
+export function createMainRouter(isAuthenticated: boolean): Router {
+  const router = createHashRouter([
+    ...desktopModules.flatMap((module) => module.routes?.() ?? []),
+    {
+      path: '/',
+      redirect: isAuthenticated ? getDefaultUserScreenPath() : getDefaultAnonymScreenPath(),
+    },
+  ])
 
   if (isAuthenticated) {
     registerUnsavedChangesLeaveGuard(router)
-    registerComposeLeaveGuard(router)
+    registerModuleRouteGuards(router)
+  } else {
+    registerAnonymousAuthGuard(router)
   }
 
   return router
 }
 
 export function createNewTabRouter(): Router {
-  const router = createHashRouter(createNewTabRoutes())
-  registerComposeLeaveGuard(router)
+  const router = createHashRouter([
+    ...desktopModules.flatMap((module) => module.newTabRoutes?.() ?? []),
+    {
+      path: '/',
+      redirect: getDefaultUserScreenPath(),
+    },
+  ])
+  registerModuleRouteGuards(router)
   return router
 }
 

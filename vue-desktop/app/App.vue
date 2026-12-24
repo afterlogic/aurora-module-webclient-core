@@ -1,29 +1,8 @@
 <script setup lang="ts">
-import ContactCardsHost from '@/commons/components/ContactCardsHost.vue'
 import ModalHost from '@/commons/components/modals/ModalHost.vue'
-import { provideContactCards } from '@/commons/composables/useContactCards'
-import { isAppModuleConfigured } from '@/commons/utils/appModules'
-import { setGlobalContactCards } from '@/features/contacts/utils/contactCardsPublicBridge'
-import { isContactsWebclientApiRegistered } from '@/features/contacts/utils/contactsPublicApi'
-import MailUnseenCountHost from '@/features/mail/components/MailUnseenCountHost.vue'
-import RocketChatRuntimeHost from '@/features/rocketchat/components/RocketChatRuntimeHost.vue'
-import { isRocketChatFeatureAvailable } from '@/features/rocketchat/utils/isRocketChatFeatureAvailable'
+import { desktopModules } from '@/commons/desktopModules'
 
-const showGlobalContactCards =
-  isContactsWebclientApiRegistered() && isAppModuleConfigured('contacts')
-
-const showRocketChatRuntime = isRocketChatFeatureAvailable()
-const showMailUnseenCount = isAppModuleConfigured('mail')
-
-if (showGlobalContactCards) {
-  setGlobalContactCards(
-    provideContactCards({
-      composeMessageToAddresses: (fullEmail) => {
-        void window.MailWebclientComposeApi?.composeMessageToAddresses(fullEmail)
-      },
-    }),
-  )
-}
+const appComponents = desktopModules.flatMap(({ appComponent }) => appComponent ?? [])
 </script>
 
 <template>
@@ -31,9 +10,7 @@ if (showGlobalContactCards) {
     <div class="app-shell__body">
       <RouterView />
       <ModalHost />
-      <MailUnseenCountHost v-if="showMailUnseenCount" />
-      <RocketChatRuntimeHost v-if="showRocketChatRuntime" />
-      <ContactCardsHost v-if="showGlobalContactCards" />
+      <component :is="component" v-for="(component, index) in appComponents" :key="index" />
     </div>
   </div>
 </template>
