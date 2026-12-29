@@ -8,10 +8,11 @@ import { useCustomScrollbar } from '@/commons/composables/useCustomScrollbar'
 
 defineOptions({ inheritAttrs: false })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     scrollClass?: string | string[] | Record<string, boolean>
     innerClass?: string | string[] | Record<string, boolean>
+    alwaysShowScrollbar?: boolean
   }>(),
   {
     scrollClass: '',
@@ -39,7 +40,7 @@ const {
 const scrollbarClass = computed(() => ({
   'customscroll-scrollbar': true,
   'customscroll-scrollbar-vertical': true,
-  'customscroll-scrollbar-shown': isDragging.value || isHovering.value,
+  'customscroll-scrollbar-shown': props.alwaysShowScrollbar || isDragging.value || isHovering.value,
 }))
 
 defineExpose({
