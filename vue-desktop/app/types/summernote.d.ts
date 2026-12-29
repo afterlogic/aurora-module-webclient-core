@@ -28,6 +28,7 @@ declare global {
     summernote(method: 'destroy'): this
     summernote(method: 'fontName', fontName: string): this
     summernote(method: 'pasteHTML', html: string): this
+    summernote(method: 'editor.commit'): this
     summernote(method: 'codeview.toggle'): this
     summernote(method: 'codeview.isActivated'): boolean
   }
