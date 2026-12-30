@@ -19,6 +19,11 @@ export interface FileViewItemActions {
   order: FileViewActionId[]
 }
 
+export interface MailReplySource {
+  accountId: number
+  from: { email: string }[]
+}
+
 export interface FileViewItem {
   id: string
   fileName: string
@@ -46,6 +51,7 @@ export interface FileViewItem {
   expandLoaded: boolean
   expandContext?: FileViewExpandContext
   content?: string
+  replyToMessage?: MailReplySource
 }
 
 export function createEmptyFileViewItemActions(): FileViewItemActions {

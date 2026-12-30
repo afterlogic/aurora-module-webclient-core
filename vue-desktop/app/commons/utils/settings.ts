@@ -23,8 +23,10 @@ export function getStringSetting(key: string, defaultValue = ''): string {
 }
 
 export function getBoolSetting(key: string, defaultValue: boolean): boolean {
-  const value = getRawSetting(key)
+  return readBoolean(getRawSetting(key), defaultValue)
+}
 
+export function readBoolean(value: unknown, defaultValue: boolean): boolean {
   if (value === true || value === 'true' || value === 'True') {
     return true
   }

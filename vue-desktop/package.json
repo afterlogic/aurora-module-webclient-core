@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "build-only": "vite build",
     "build-production": "npm run build && node publish.mjs",
+    "test:assemble": "node --test assemble.test.mjs",
     "type-check": "node assemble.mjs && vue-tsc --build"
   },
   "dependencies": {

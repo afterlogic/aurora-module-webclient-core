@@ -2,7 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { copyFileSync, mkdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type UserConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
@@ -45,10 +45,10 @@ function getWebclientBackendTarget(env: Record<string, string>): string {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(async ({ mode }): Promise<UserConfig> => {
   const sourceRoots = getDesktopSourceRoots()
   const assembledRoot = fileURLToPath(new URL('./src', import.meta.url))
-  assembleDesktop(sourceRoots)
+  await assembleDesktop(sourceRoots)
   const env = loadEnv(mode, process.cwd(), '')
   const webclientBackendTarget = getWebclientBackendTarget(env)
   const webclientBackendPath = resolveWebclientBackendPath(env)

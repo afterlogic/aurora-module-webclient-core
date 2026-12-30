@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import type { RouteRecordRaw, Router } from 'vue-router'
 
+import type { FilesMailIntegration } from '@/commons/types/filesMailIntegration'
 import type { AppEntry } from '@/commons/utils/appEntry'
 
 export interface DesktopModule {
@@ -16,6 +17,9 @@ export interface DesktopModule {
   registerNewItems?: (router: Router) => void
   queryResponseIsStale?: (module: string, method: string) => (() => boolean) | undefined
   openDebugReport?: () => Promise<void>
+  filesMailIntegration?: FilesMailIntegration
+  settingsTabs?: { order: number; register: () => void }
+  onSettingsMounted?: () => void
   setupHeader?: () => void
   appComponent?: Component
   layoutComponent?: Component

@@ -1,6 +1,7 @@
 import { cpSync, existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import less from 'less'
 import ts from 'typescript'
 import { parse } from 'vue/compiler-sfc'
 
@@ -26,8 +27,8 @@ export function getDesktopSourceRoots() {
   return roots
 }
 
-export function assembleDesktop(roots = getDesktopSourceRoots()) {
-  validateModuleImports(roots)
+export async function assembleDesktop(roots = getDesktopSourceRoots()) {
+  await validateModuleImports(roots)
   if (existsSync(assembled)) {
     if (lstatSync(assembled).isSymbolicLink() || realpathSync(assembled) !== join(realpathSync(project), 'src')) {
       throw new Error('Desktop build directory must be a local directory')
@@ -73,7 +74,24 @@ function* listFiles(directory) {
   }
 }
 
-function getModuleImports(file) {
+function* getLessImportPaths({ rules = [] }) {
+  for (const rule of rules) {
+    if (rule.type === 'Import' && !rule.options.isPlugin && !rule.options.optional) {
+      yield rule.getPath()
+    }
+    yield* getLessImportPaths(rule)
+  }
+}
+
+export async function getStyleImports(style, filename) {
+  if (!style.includes('@import')) {
+    return []
+  }
+  const tree = await less.parse(style, { filename, processImports: false })
+  return [...getLessImportPaths(tree)]
+}
+
+async function getModuleImports(file) {
   const extension = extname(file)
   if (!['.ts', '.tsx', '.js', '.jsx', '.vue', '.less', '.css'].includes(extension)) {
     return []
@@ -91,15 +109,13 @@ function getModuleImports(file) {
   const imports = scripts.flatMap((script) => ts.preProcessFile(script, true, true).importedFiles
     .map(({ fileName }) => fileName))
   for (const style of styles) {
-    for (const match of style.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@import\s+(?:\([^)]*\)\s*)?['"]([^'"]+)['"]/gm)) {
-      imports.push(match[1])
-    }
+    imports.push(...await getStyleImports(style, file))
   }
   return imports.filter((name) => name.startsWith('@/features/') ||
     name.startsWith('@/assets/styles/features/'))
 }
 
-function validateModuleImports(roots) {
+async function validateModuleImports(roots) {
   const files = new Map()
   for (const [source, destination, module] of roots) {
     for (const file of listFiles(source)) {
@@ -110,7 +126,7 @@ function validateModuleImports(roots) {
   const extensions = ['.ts', '.tsx', '.js', '.jsx', '.d.ts']
   const missing = new Map()
   for (const { file, module } of files.values()) {
-    for (const specifier of getModuleImports(file)) {
+    for (const specifier of await getModuleImports(file)) {
       const target = join(assembled, specifier.slice(2))
       const candidates = [
         target,
@@ -133,5 +149,5 @@ function validateModuleImports(roots) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  assembleDesktop()
+  await assembleDesktop()
 }

@@ -12,7 +12,10 @@ an object that `satisfies DesktopModule` (from `@/commons/desktopModules`).
 Use `routes` to supply main-window routes and `newTabRoutes` for message-window
 routes. Registration functions can use AppData to check whether their features
 are enabled. Entry filenames must be unique across modules and are loaded in
-filename order.
+filename order. A module that contributes settings tabs can expose
+`settingsTabs` on its entry. Its `order` value breaks ties for tabs without an
+explicit backend tab order. Mail and Files discover their integration through
+the entries available in the build.
 
 To load global styles, add a Less file under the same entry directory and import
 the module stylesheet using `@/assets/styles/features/…`. The build includes
