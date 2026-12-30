@@ -38,6 +38,11 @@ export const APP_MODULES = {
     hashRoute: 'chat',
     enabled: true,
   },
+  'tenant-adminpanel': {
+    clientModule: 'TenantAdminPanelWebclient',
+    hashRoute: 'tenant-adminpanel',
+    enabled: true,
+  },
 } as const
 
 export type AppModuleId = keyof typeof APP_MODULES

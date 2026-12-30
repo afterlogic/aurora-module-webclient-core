@@ -111,6 +111,15 @@ export default defineConfig(({ mode }) => {
     server: {
       host: '0.0.0.0',
       proxy: {
+        '/adminpanel/': {
+          target: webclientBackendTarget,
+          changeOrigin: true,
+          secure: false,
+          cookiePathRewrite: {
+            [`${webclientBackendPath}/`]: '/',
+            [webclientBackendPath]: '/',
+          },
+        },
         '/backend': {
           target: webclientBackendTarget,
           changeOrigin: true,
